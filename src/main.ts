@@ -27,7 +27,7 @@ const heading = h('h2', { tabindex: '-1' }), words = h('div', { class: 'words' }
 const playButton = h('button', { class: 'play', onClick: () => { void toggle(); } }, 'Play');
 const showButton = h('button', { onClick: () => { const show = LESSONS[lesson].show; if (show) { studio.change(show(song)); say('Filled in. Change anything you like, or press Undo to have yours back.'); } } }, 'Show Me');
 const undoButton = h('button', { onClick: () => { const was = past.pop(); if (!was) return; song = was; lastRun = ''; settle(); say('Undone.'); } }, 'Undo');
-const nextButton = h('button', { class: 'next', onClick: () => go(lesson + 1) }, 'Next Lesson');
+const nextButton = h('button', { class: 'next', 'aria-label': 'Next Lesson', onClick: () => go(lesson + 1) }, 'Next', h('span', { class: 'word' }, ' Lesson'));
 const tempo = h('input', { type: 'range', id: 'tempo', min: '70', max: '160', step: '1', onInput: () => studio.change({ ...song, tempo: Number(tempo.value) }, 'tempo') }), tempoWords = h('output', { for: 'tempo' });
 let made: Made[] = [];
 
@@ -87,8 +87,8 @@ const startOver = h('button', { class: 'over', onClick: () => { past.push(song);
 app.append(
   h('header', {}, h('h1', {}, 'Sixteen'), h('p', {}, 'Make a first song, one step at a time, on ', h('a', { href: 'https://iw978599.github.io/discobot/' }, 'Discobot'), "'s instruments."), startOver),
   h('nav', { 'aria-label': 'Lessons' }, ...BEATS.map((name, beat) => h('div', { class: 'beat' }, h('span', { class: 'beat-name' }, name), h('div', { class: 'four' }, ...lessonKeys.slice(beat * 4, beat * 4 + 4))))),
-  h('main', {}, h('section', { class: 'reading' }, heading, words, h('h3', {}, 'Try this'), goals), h('section', { class: 'making', 'aria-label': 'The machine' }, machine)),
-  h('footer', {}, playButton, h('div', { class: 'tempo' }, h('label', { for: 'tempo' }, 'Tempo'), tempo, tempoWords), status, undoButton, showButton, nextButton),
+  h('main', {}, h('section', { class: 'reading' }, heading, words, h('h3', {}, 'Try this'), goals), h('section', { class: 'making', 'aria-label': 'The machine' }, machine, h('div', { class: 'tempo' }, h('label', { for: 'tempo' }, 'Tempo'), tempo, tempoWords))),
+  h('footer', {}, playButton, status, undoButton, showButton, nextButton),
 );
 addEventListener('keydown', event => { if (event.key === ' ' && !(event.target instanceof HTMLElement && event.target.closest('button, input, select, a'))) { event.preventDefault(); void toggle(); } });
 addEventListener('pagehide', () => { try { localStorage.setItem(KEEP, JSON.stringify({ song, lesson, done })); } catch { /* as above */ } });

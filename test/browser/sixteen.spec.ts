@@ -50,7 +50,7 @@ test('what is played reaches the speakers, and stops', async ({ page }) => {
   });
   await open(page);
   await lesson(page, 13).click();
-  await expect(page.getByRole('status')).toContainText('You had no drums or bass or chords or melody yet');
+  await expect(page.locator('.status')).toContainText('You had no drums or bass or chords or melody yet');
   await press(page, 'Play');
   await expect.poll(() => page.evaluate(() => (window as any).loudest)).toBeGreaterThan(0.1);
   await page.waitForTimeout(3000);
@@ -63,6 +63,10 @@ test('all sixteen lessons, to a link that holds the song', async ({ page }, test
   const { errors } = await open(page);
   for (let number = 1; number <= 16; number++) {
     await expect(lesson(page, number)).toHaveAttribute('aria-current', 'step');
+    // The machine is there to be used, not only filled in.
+    const first = page.locator('.machine').locator('.key, input, select, .part').first();
+    await expect(first).toBeVisible();
+    if (await page.locator('.machine .key').count()) { await page.locator('.machine .key').last().click(); await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled(); await press(page, 'Undo'); }
     if (number < 16) await press(page, 'Show Me'); else await page.getByLabel('Name', { exact: true }).fill('Night Bus Home');
     await expect(page.locator('.goals li:not(.met)')).toHaveCount(0);
     // Nothing is wider than the page.

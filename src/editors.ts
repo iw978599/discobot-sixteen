@@ -17,7 +17,7 @@ function keys(rows: number, columns: number, label: string, cell: (row: number, 
   const all = Array.from({ length: rows }, (_, row) => Array.from({ length: columns }, (_, column) => cell(row, column)));
   all.flat().forEach(button => { button.tabIndex = -1; });
   all[0][0].tabIndex = 0;
-  const block = h('div', { class: 'keys', role: 'group', 'aria-label': label });
+  const block = h('div', { class: 'keys', role: 'group', 'aria-label': label }, ...all.flat());
   const go = (button: HTMLButtonElement) => { for (const other of all.flat()) other.tabIndex = -1; button.tabIndex = 0; };
   block.addEventListener('focusin', event => { if (event.target instanceof HTMLButtonElement) go(event.target); });
   block.addEventListener('keydown', event => {
@@ -75,7 +75,7 @@ function slider(studio: Studio, name: string, ends: [string, string], read: (son
 const together = (...made: Made[]): Made => ({ element: h('div', { class: 'stack' }, ...made.map(item => item.element)), paint() { made.forEach(item => item.paint()); }, bar(bar) { made.forEach(item => item.bar?.(bar)); } });
 
 function shapeEditor(studio: Studio): Made {
-  const { all, block } = keys(1, 7, 'Notes of the chord', (_, step) => h('button', { class: 'key wide', 'aria-label': letter(midiAt(step, 57)), disabled: false, onClick: () => {
+  const { all, block } = keys(1, 7, 'Notes of the chord', (_, step) => h('button', { class: 'key wide', 'aria-label': letter(midiAt(step, 57)), onClick: () => {
     if (step === 0) { studio.say('A stays: it is the note this chord is built on.'); return; }
     const song = studio.song(), shape = song.shape.includes(step) ? song.shape.filter(item => item !== step) : [...song.shape, step].sort((a, b) => a - b);
     studio.change({ ...song, shape }); studio.taste({ lane: 2, notes: chordMidi(0, shape).map(nameOf) });
